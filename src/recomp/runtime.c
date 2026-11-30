@@ -318,6 +318,7 @@ static uint16_t g_kq[KQ];
 static int g_kq_h, g_kq_t;
 static uint8_t g_scan_latch;
 static uint8_t g_shift_flags;          /* BDA 0x417 bits */
+static uint8_t g_held[128];            /* set-1 scan code -> currently down */
 
 static int kq_count(void) { return (g_kq_t - g_kq_h + KQ) % KQ; }
 static void kq_push(uint16_t k) { int n = (g_kq_t + 1) % KQ; if (n != g_kq_h) { g_kq[g_kq_t] = k; g_kq_t = n; } }
@@ -343,6 +344,11 @@ void rt_key_event(int scan, int ascii, int down)
         if (scan == 0x2A) bit = 0x02; else if (scan == 0x36) bit = 0x01;
         else if (scan == 0x1D) bit = 0x04; else if (scan == 0x38) bit = 0x08;
         if (bit) { if (down) g_shift_flags |= bit; else g_shift_flags &= (uint8_t)~bit; }
+    }
+    if (scan < 128) {
+        if (down && g_held[scan]) return;    /* auto-repeat: already down */
+        if (!down && !g_held[scan]) return;  /* repeat release: not down */
+        g_held[scan] = down ? 1 : 0;
     }
     if (down && scan != 0x2A && scan != 0x36 && scan != 0x1D && scan != 0x38)
         kq_push((uint16_t)((scan << 8) | (ascii & 0xFF)));

@@ -320,6 +320,7 @@ void fn_0A43C(CPU *cpu);
 void fn_0A525(CPU *cpu);
 void fn_0A658(CPU *cpu);
 void fn_0A768(CPU *cpu);
+void fn_0A831(CPU *cpu);
 void fn_0A85E(CPU *cpu);
 void fn_0AA1F(CPU *cpu);
 void fn_0AB66(CPU *cpu);
