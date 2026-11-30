@@ -4,7 +4,7 @@
 
 typedef void (*recomp_fn)(CPU *);
 typedef struct { unsigned addr; recomp_fn fn; } DispEntry;
-const DispEntry g_disp[485] = {
+const DispEntry g_disp[472] = {
   {0x00000, fn_00000},
   {0x00104, fn_00104},
   {0x00124, fn_00124},
@@ -84,9 +84,6 @@ const DispEntry g_disp[485] = {
   {0x04AA8, fn_04AA8},
   {0x04B0C, fn_04B0C},
   {0x04B46, fn_04B46},
-  {0x04B53, fn_04B53},
-  {0x04B73, fn_04B73},
-  {0x04B98, fn_04B98},
   {0x04CB2, fn_04CB2},
   {0x04CBC, fn_04CBC},
   {0x04CC2, fn_04CC2},
@@ -94,7 +91,6 @@ const DispEntry g_disp[485] = {
   {0x04CD1, fn_04CD1},
   {0x04CD6, fn_04CD6},
   {0x04CDB, fn_04CDB},
-  {0x04CDE, fn_04CDE},
   {0x04CEF, fn_04CEF},
   {0x04CFA, fn_04CFA},
   {0x04D0C, fn_04D0C},
@@ -217,9 +213,7 @@ const DispEntry g_disp[485] = {
   {0x07932, fn_07932},
   {0x07964, fn_07964},
   {0x0799F, fn_0799F},
-  {0x079D8, fn_079D8},
   {0x07AD4, fn_07AD4},
-  {0x07BB9, fn_07BB9},
   {0x07BCB, fn_07BCB},
   {0x07BF6, fn_07BF6},
   {0x07BFC, fn_07BFC},
@@ -232,8 +226,6 @@ const DispEntry g_disp[485] = {
   {0x08016, fn_08016},
   {0x0805B, fn_0805B},
   {0x0813A, fn_0813A},
-  {0x081C9, fn_081C9},
-  {0x08204, fn_08204},
   {0x08267, fn_08267},
   {0x08378, fn_08378},
   {0x08414, fn_08414},
@@ -241,10 +233,7 @@ const DispEntry g_disp[485] = {
   {0x08453, fn_08453},
   {0x08480, fn_08480},
   {0x08680, fn_08680},
-  {0x0869F, fn_0869F},
   {0x086C9, fn_086C9},
-  {0x087D1, fn_087D1},
-  {0x087DB, fn_087DB},
   {0x0880A, fn_0880A},
   {0x08A37, fn_08A37},
   {0x08AA2, fn_08AA2},
@@ -361,10 +350,8 @@ const DispEntry g_disp[485] = {
   {0x0D117, fn_0D117},
   {0x0D15D, fn_0D15D},
   {0x0D164, fn_0D164},
-  {0x0D199, fn_0D199},
   {0x0D1C9, fn_0D1C9},
   {0x0D1D3, fn_0D1D3},
-  {0x0D1D5, fn_0D1D5},
   {0x0D1D8, fn_0D1D8},
   {0x0D26C, fn_0D26C},
   {0x0D344, fn_0D344},
@@ -491,7 +478,7 @@ const DispEntry g_disp[485] = {
   {0x0F9EF, fn_0F9EF},
   {0x0FA0F, fn_0FA0F},
 };
-const int g_disp_count = 485;
+const int g_disp_count = 472;
 const unsigned g_code_top = 0x0FA0Fu;
 const unsigned g_ovl_lo = 0x39Cu, g_ovl_hi = 0xAFAu;
 const unsigned char g_ovl_sig[48] = {0xEB, 0x3A, 0x90, 0xEB, 0x3D, 0x90, 0xE9, 0x80, 0x00, 0xE9, 0x9F, 0x00, 0xE9, 0xC4, 0x00, 0xE9, 0xF2, 0x00, 0xE9, 0x23, 0x01, 0xE9, 0x57, 0x01, 0xE9, 0x85, 0x01, 0xE9, 0xED, 0x01, 0xE9, 0x38, 0x02, 0xE9, 0x7E, 0x02, 0xE9, 0xD1, 0x02, 0xE9, 0x15, 0x03, 0xE9, 0x63, 0x03, 0xE9, 0xB0, 0x04};
