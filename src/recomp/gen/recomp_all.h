@@ -258,6 +258,7 @@ void fn_07E07(CPU *cpu);
 void fn_07F0C(CPU *cpu);
 void fn_07F42(CPU *cpu);
 void fn_07F57(CPU *cpu);
+void fn_07FD1(CPU *cpu);
 void fn_08016(CPU *cpu);
 void fn_0805B(CPU *cpu);
 void fn_0813A(CPU *cpu);

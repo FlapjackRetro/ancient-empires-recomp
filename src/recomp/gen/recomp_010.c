@@ -1,5 +1,22 @@
 #include "recomp_all.h"
 
+void fn_0F3DA(CPU *cpu)
+{
+    cpu->cs = SEG_0000;
+    RECOMP_ENTER("fn_0F3DA");
+    cpu->dx = (uint16_t)(mem_read16(cpu, cpu->ds, 0x91)); /* mov dx, word ds:[0x91] */
+    cpu->ax = (uint16_t)(mem_read16(cpu, cpu->ds, 0x8F)); /* mov ax, word ds:[0x8F] */
+    cpu->cx = (uint16_t)(mem_read16(cpu, cpu->ds, 0x8D)); /* mov cx, word ds:[0x8D] */
+    cpu->bx = (uint16_t)(mem_read16(cpu, cpu->ds, 0x8B)); /* mov bx, word ds:[0x8B] */
+    push16(cpu, SEG_0000); push16(cpu, 0xFFFF); /* far call return addr */
+    fn_0F8D9(cpu);                           /* call 0000:F8D9 */
+    cpu->ax = (uint16_t)(flags_add16(cpu, cpu->ax, 0xFFF8)); /* add ax, 0xFFF8 */
+    cpu->dx = (uint16_t)(flags_adc(cpu, cpu->dx, 0xFFFF, 16)); /* adc dx, 0xFFFF */
+    goto L_fn_0F3DA_00001C;                  /* jmp 0x001C */
+L_fn_0F3DA_00001C:;
+    cpu->sp += 2; return;                    /* ret */
+}
+
 void fn_0F3F7(CPU *cpu)
 {
     cpu->cs = SEG_0000;
