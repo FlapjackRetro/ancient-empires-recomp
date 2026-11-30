@@ -416,6 +416,7 @@ void fn_0D3DA(CPU *cpu);
 void fn_0D45C(CPU *cpu);
 void fn_0D471(CPU *cpu);
 void fn_0D487(CPU *cpu);
+void fn_0D49D(CPU *cpu);
 void fn_0D4B3(CPU *cpu);
 void fn_0D555(CPU *cpu);
 void fn_0D593(CPU *cpu);

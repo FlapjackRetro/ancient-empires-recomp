@@ -631,6 +631,25 @@ L_fn_0D487_000015:;
     cpu->sp += 2; return;                    /* ret */
 }
 
+void fn_0D49D(CPU *cpu)
+{
+    cpu->cs = SEG_0000;
+    RECOMP_ENTER("fn_0D49D");
+    push16(cpu, cpu->ds);                    /* push ds */
+    cpu->ax = (uint16_t)(0x233B);            /* mov ax, 0x233B */
+    push16(cpu, cpu->ax);                    /* push ax */
+    cpu->ax = (uint16_t)(0x3);               /* mov ax, 0x3 */
+    push16(cpu, cpu->ax);                    /* push ax */
+    cpu->ax = (uint16_t)(0x6);               /* mov ax, 0x6 */
+    push16(cpu, cpu->ax);                    /* push ax */
+    push16(cpu, 0xFFFF);                     /* near call return addr */
+    fn_0D3DA(cpu);                           /* call 0xFF3D */
+    cpu->sp = (uint16_t)(flags_add16(cpu, cpu->sp, 0x8)); /* add sp, 0x8 */
+    goto L_fn_0D49D_000015;                  /* jmp 0x0015 */
+L_fn_0D49D_000015:;
+    cpu->sp += 2; return;                    /* ret */
+}
+
 void fn_0D4B3(CPU *cpu)
 {
     cpu->cs = SEG_0000;
@@ -2659,26 +2678,5 @@ void fn_0E1F2(CPU *cpu)
     cpu->di = (uint16_t)(pop16(cpu));        /* pop di */
     cpu->si = (uint16_t)(pop16(cpu));        /* pop si */
     cpu->bp = (uint16_t)(pop16(cpu));        /* pop bp */
-    cpu->sp += 2; return;                    /* ret */
-}
-
-void fn_0E262(CPU *cpu)
-{
-    cpu->cs = SEG_0000;
-    RECOMP_ENTER("fn_0E262");
-    flags_cmp8(cpu, mem_read8(cpu, cpu->ds, 0xC6B4), 0x0); /* cmp byte ds:[0xC6B4], 0x0 */
-    if (cc_e(cpu)) goto L_fn_0E262_00000C;   /* je 0x000C */
-    cpu->ax = (uint16_t)(0x40);              /* mov ax, 0x40 */
-    goto L_fn_0E262_00000E;                  /* jmp 0x000E */
-L_fn_0E262_00000C:;
-    { uint16_t _r = cpu->ax ^ cpu->ax; flags_logic16(cpu, _r); cpu->ax = (uint16_t)(_r); } /* xor ax, ax */
-L_fn_0E262_00000E:;
-    push16(cpu, cpu->ax);                    /* push ax */
-    cpu->ax = (uint16_t)(0x8);               /* mov ax, 0x8 */
-    push16(cpu, cpu->ax);                    /* push ax */
-    push16(cpu, 0xFFFF);                     /* near call return addr */
-    fn_0C898(cpu);                           /* call 0xE636 */
-    cpu->cx = (uint16_t)(pop16(cpu));        /* pop cx */
-    cpu->cx = (uint16_t)(pop16(cpu));        /* pop cx */
     cpu->sp += 2; return;                    /* ret */
 }
