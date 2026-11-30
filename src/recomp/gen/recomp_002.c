@@ -1,5 +1,14 @@
 #include "recomp_all.h"
 
+void fn_04E0A(CPU *cpu)
+{
+    cpu->cs = SEG_0000;
+    RECOMP_ENTER("fn_04E0A");
+    mem_write8(cpu, cpu->ds, (uint16_t)(cpu->di + 0x8), (uint8_t)(0x1)); /* mov byte ds:[di+0x8], 0x1 */
+    mem_write8(cpu, cpu->ds, (uint16_t)(cpu->di + 0x1B), (uint8_t)(0x0)); /* mov byte ds:[di+0x1B], 0x0 */
+    fn_04B53(cpu); return; /* tail-jmp 0x004B53 */ /* jmp 0xFD49 */
+}
+
 void fn_04E15(CPU *cpu)
 {
     cpu->cs = SEG_0000;
@@ -3687,13 +3696,5 @@ void fn_06990(CPU *cpu)
     cpu->cs = SEG_0000;
     RECOMP_ENTER("fn_06990");
     mem_write16(cpu, cpu->ds, 0xB72, (uint16_t)(0x1)); /* mov word ds:[0xB72], 0x1 */
-    cpu->sp += 2; return;                    /* ret */
-}
-
-void fn_06997(CPU *cpu)
-{
-    cpu->cs = SEG_0000;
-    RECOMP_ENTER("fn_06997");
-    mem_write16(cpu, cpu->ds, 0xB72, (uint16_t)(0x0)); /* mov word ds:[0xB72], 0x0 */
     cpu->sp += 2; return;                    /* ret */
 }

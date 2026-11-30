@@ -365,7 +365,20 @@ def main():
     for i, s in enumerate(all_starts):
         nxt = all_starts[i + 1] if i + 1 < len(all_starts) else code_end
         end = min(det_end.get(s, nxt), nxt) if s in det_end else nxt
-        if s not in det_end or end == nxt:
+        extended = False
+        if s not in det_end:
+            # A forced entry (a runtime dispatch target) that is part of a loop:
+            # carry it across the whole containing detected function so its
+            # forward branches and the loop's back-edge stay in-function, and
+            # lift it from that back-edge in the loop below.
+            be = loop_back(data, s, end)
+            if be is not None:
+                for a, e in sorted((a_, det_end[a_]) for a_ in starts):
+                    if a < s < e:
+                        end = e
+                        extended = True
+                        break
+        if not extended and (s not in det_end or end == nxt):
             fe = flow_end(data, s, nxt)
             if fe and fe < end:
                 end = fe
