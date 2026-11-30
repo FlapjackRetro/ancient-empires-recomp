@@ -4,7 +4,7 @@
 
 typedef void (*recomp_fn)(CPU *);
 typedef struct { unsigned addr; recomp_fn fn; } DispEntry;
-const DispEntry g_disp[518] = {
+const DispEntry g_disp[522] = {
   {0x00000, fn_00000},
   {0x00104, fn_00104},
   {0x00124, fn_00124},
@@ -256,6 +256,7 @@ const DispEntry g_disp[518] = {
   {0x07E07, fn_07E07},
   {0x07F0C, fn_07F0C},
   {0x07F42, fn_07F42},
+  {0x07F57, fn_07F57},
   {0x08016, fn_08016},
   {0x0805B, fn_0805B},
   {0x0813A, fn_0813A},
@@ -268,6 +269,7 @@ const DispEntry g_disp[518] = {
   {0x08453, fn_08453},
   {0x08480, fn_08480},
   {0x08680, fn_08680},
+  {0x08688, fn_08688},
   {0x0869F, fn_0869F},
   {0x086C9, fn_086C9},
   {0x087B2, fn_087B2},
@@ -383,6 +385,7 @@ const DispEntry g_disp[518] = {
   {0x0CB5C, fn_0CB5C},
   {0x0CC6C, fn_0CC6C},
   {0x0CD24, fn_0CD24},
+  {0x0CDDD, fn_0CDDD},
   {0x0CE2A, fn_0CE2A},
   {0x0CE68, fn_0CE68},
   {0x0CE9E, fn_0CE9E},
@@ -403,6 +406,7 @@ const DispEntry g_disp[518] = {
   {0x0D386, fn_0D386},
   {0x0D3DA, fn_0D3DA},
   {0x0D45C, fn_0D45C},
+  {0x0D471, fn_0D471},
   {0x0D4B3, fn_0D4B3},
   {0x0D555, fn_0D555},
   {0x0D593, fn_0D593},
@@ -524,7 +528,7 @@ const DispEntry g_disp[518] = {
   {0x0F9EF, fn_0F9EF},
   {0x0FA0F, fn_0FA0F},
 };
-const int g_disp_count = 518;
+const int g_disp_count = 522;
 const unsigned g_code_top = 0x0FA0Fu;
 const unsigned g_ovl_lo = 0x39Cu, g_ovl_hi = 0xAFAu;
 const unsigned char g_ovl_sig[48] = {0xEB, 0x3A, 0x90, 0xEB, 0x3D, 0x90, 0xE9, 0x80, 0x00, 0xE9, 0x9F, 0x00, 0xE9, 0xC4, 0x00, 0xE9, 0xF2, 0x00, 0xE9, 0x23, 0x01, 0xE9, 0x57, 0x01, 0xE9, 0x85, 0x01, 0xE9, 0xED, 0x01, 0xE9, 0x38, 0x02, 0xE9, 0x7E, 0x02, 0xE9, 0xD1, 0x02, 0xE9, 0x15, 0x03, 0xE9, 0x63, 0x03, 0xE9, 0xB0, 0x04};

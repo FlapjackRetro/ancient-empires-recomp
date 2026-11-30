@@ -489,11 +489,15 @@ void rt_poll(CPU *cpu)
         }
 
     /* Deliver pending keyboard IRQ1s so the guest's own ISR sees the scan
-     * codes through port 0x60 (the real-time movement path). */
+     * codes through port 0x60 (the real-time movement path). Keep a code in
+     * the queue until interrupts are enabled, so it is not lost while the
+     * guest runs with IF=0. */
     {
         uint8_t b;
         int n = 0;
-        while (kbdq_pop(&b) && n < 8) {
+        while (kbdq_count() > 0 && n < 8) {
+            if (g_in_irq || !(cpu->flags & FLAG_IF)) break;
+            kbdq_pop(&b);
             g_scan_latch = b;
             deliver_irq(cpu, 9);
             n++;
