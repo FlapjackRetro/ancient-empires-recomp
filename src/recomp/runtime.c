@@ -346,18 +346,16 @@ void rt_key_event(int scan, int ascii, int down)
     }
     if (down && scan != 0x2A && scan != 0x36 && scan != 0x1D && scan != 0x38)
         kq_push((uint16_t)((scan << 8) | (ascii & 0xFF)));
-    /* Deliver the scan code to the guest's own INT 9 ISR as well. Extended
-     * keys arrive as an 0xE0 prefix followed by the scan code, exactly as the
-     * hardware presents them, so the ISR's prefix handling sees both bytes. */
-    if (down) {
-        switch (scan) {
-        case 0x47: case 0x48: case 0x49: case 0x4B: case 0x4D:
-        case 0x4F: case 0x50: case 0x51: case 0x52: case 0x53:
-        case 0x1C: case 0x35:
-            kbdq_push(0xE0);
-            break;
-        }
-        kbdq_push((uint8_t)scan);
+    /* Deliver both press and release to the guest's own INT 9 ISR. Extended
+     * keys arrive as an 0xE0 prefix followed by the scan code; the release is
+     * the scan code with the 0x80 break bit, which the ISR reads to clear its
+     * held-key state. */
+    {
+        int ext = (scan == 0x47 || scan == 0x48 || scan == 0x49 || scan == 0x4B ||
+                   scan == 0x4D || scan == 0x4F || scan == 0x50 || scan == 0x51 ||
+                   scan == 0x52 || scan == 0x53 || scan == 0x1C || scan == 0x35);
+        if (ext) kbdq_push(0xE0);
+        kbdq_push((uint8_t)(scan | (down ? 0 : 0x80)));
     }
 }
 
