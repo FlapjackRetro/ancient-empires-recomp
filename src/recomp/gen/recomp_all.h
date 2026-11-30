@@ -217,6 +217,7 @@ void fn_0792C(CPU *cpu);
 void fn_07932(CPU *cpu);
 void fn_07964(CPU *cpu);
 void fn_0799F(CPU *cpu);
+void fn_079D8(CPU *cpu);
 void fn_07AD4(CPU *cpu);
 void fn_07BB9(CPU *cpu);
 void fn_07BCB(CPU *cpu);

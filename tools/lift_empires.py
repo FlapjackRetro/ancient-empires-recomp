@@ -224,21 +224,26 @@ PATCHES = [
 
 
 def loop_back(data, io, end):
-    """Earliest address a branch in [io,end) jumps to, if it is before io.
-    A loop whose back-edge lands before its call entry must be lifted from
-    that target so the edge is an in-function goto, not a recursive tail call.
-    Returns None when there is no such back-edge."""
-    try:
-        insns = decode_range(data, io, end)
-    except Exception:
-        return None
+    """Transitively follow a function's back-edges to the true loop head, if
+    that head lies before io. A loop whose back-edge lands before its call
+    entry must be lifted from that target so the edge is an in-function goto,
+    not a recursive tail call. Returns None when there is no such back-edge."""
     lo = io
-    for ins in insns:
-        o = ins.op1
-        if (ins.mnemonic.startswith(("j", "loop")) and o and o.type in (OpType.REL8, OpType.REL16)):
-            t = (io + o.disp) & 0xFFFF
-            if io - 0x100 <= t < lo:
-                lo = t
+    for _ in range(8):
+        try:
+            insns = decode_range(data, lo, end)
+        except Exception:
+            break
+        nl = lo
+        for ins in insns:
+            o = ins.op1
+            if (ins.mnemonic.startswith(("j", "loop")) and o and o.type in (OpType.REL8, OpType.REL16)):
+                t = (lo + o.disp) & 0xFFFF
+                if lo - 0x100 <= t < nl:
+                    nl = t
+        if nl >= lo:
+            break
+        lo = nl
     if lo >= io:
         return None
     try:
