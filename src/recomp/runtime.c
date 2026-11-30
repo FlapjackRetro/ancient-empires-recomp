@@ -323,6 +323,17 @@ static int kq_count(void) { return (g_kq_t - g_kq_h + KQ) % KQ; }
 static void kq_push(uint16_t k) { int n = (g_kq_t + 1) % KQ; if (n != g_kq_h) { g_kq[g_kq_t] = k; g_kq_t = n; } }
 static int kq_pop(uint16_t *k) { if (g_kq_h == g_kq_t) return 0; *k = g_kq[g_kq_h]; g_kq_h = (g_kq_h + 1) % KQ; return 1; }
 
+/* Keyboard IRQ1 (INT 9) scan-code queue. The game installs its own keyboard
+ * ISR and reads port 0x60 itself for the real-time movement keys, so the
+ * scan codes must also be delivered through the guest's IRQ1 handler, not
+ * only through the INT 16h queue. */
+#define KBDQ 32
+static uint8_t g_kbdq[KBDQ];
+static int g_kbdq_h, g_kbdq_t;
+static void kbdq_push(uint8_t b) { int n = (g_kbdq_t + 1) % KBDQ; if (n != g_kbdq_h) { g_kbdq[g_kbdq_t] = b; g_kbdq_t = n; } }
+static int kbdq_pop(uint8_t *b) { if (g_kbdq_h == g_kbdq_t) return 0; *b = g_kbdq[g_kbdq_h]; g_kbdq_h = (g_kbdq_h + 1) % KBDQ; return 1; }
+static int kbdq_count(void) { return (g_kbdq_t - g_kbdq_h + KBDQ) % KBDQ; }
+
 void rt_key_event(int scan, int ascii, int down)
 {
     g_scan_latch = (uint8_t)(scan | (down ? 0 : 0x80));
@@ -335,6 +346,19 @@ void rt_key_event(int scan, int ascii, int down)
     }
     if (down && scan != 0x2A && scan != 0x36 && scan != 0x1D && scan != 0x38)
         kq_push((uint16_t)((scan << 8) | (ascii & 0xFF)));
+    /* Deliver the scan code to the guest's own INT 9 ISR as well. Extended
+     * keys arrive as an 0xE0 prefix followed by the scan code, exactly as the
+     * hardware presents them, so the ISR's prefix handling sees both bytes. */
+    if (down) {
+        switch (scan) {
+        case 0x47: case 0x48: case 0x49: case 0x4B: case 0x4D:
+        case 0x4F: case 0x50: case 0x51: case 0x52: case 0x53:
+        case 0x1C: case 0x35:
+            kbdq_push(0xE0);
+            break;
+        }
+        kbdq_push((uint8_t)scan);
+    }
 }
 
 void rt_request_quit(void) { g_quit_requested = 1; }
@@ -463,6 +487,18 @@ void rt_poll(CPU *cpu)
             rt_key_event(g_ks[i].key >> 8, g_ks[i].key & 0xFF, 1);
             rt_key_event(g_ks[i].key >> 8, g_ks[i].key & 0xFF, 0);
         }
+
+    /* Deliver pending keyboard IRQ1s so the guest's own ISR sees the scan
+     * codes through port 0x60 (the real-time movement path). */
+    {
+        uint8_t b;
+        int n = 0;
+        while (kbdq_pop(&b) && n < 8) {
+            g_scan_latch = b;
+            deliver_irq(cpu, 9);
+            n++;
+        }
+    }
 
     /* BIOS tick counter, 18.2065 Hz */
     if (g_next_bios_tick_us == 0) g_next_bios_tick_us = us + 54925;
