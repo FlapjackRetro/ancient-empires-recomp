@@ -86,6 +86,7 @@ void fn_04B0C(CPU *cpu);
 void fn_04B46(CPU *cpu);
 void fn_04B53(CPU *cpu);
 void fn_04B65(CPU *cpu);
+void fn_04B70(CPU *cpu);
 void fn_04B73(CPU *cpu);
 void fn_04B98(CPU *cpu);
 void fn_04CB2(CPU *cpu);

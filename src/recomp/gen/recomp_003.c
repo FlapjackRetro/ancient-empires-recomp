@@ -1,5 +1,27 @@
 #include "recomp_all.h"
 
+void fn_0695E(CPU *cpu)
+{
+    cpu->cs = SEG_0000;
+    RECOMP_ENTER("fn_0695E");
+    cpu->ax = (uint16_t)(0x9);               /* mov ax, 0x9 */
+    push16(cpu, cpu->ax);                    /* push ax */
+    push16(cpu, 0xFFFF);                     /* near call return addr */
+    fn_0F73E(cpu);                           /* call 0x8DE0 */
+    cpu->cx = (uint16_t)(pop16(cpu));        /* pop cx */
+    mem_write16(cpu, cpu->ds, 0xC0CE, (uint16_t)(cpu->dx)); /* mov word ds:[0xC0CE], dx */
+    mem_write16(cpu, cpu->ds, 0xC0CC, (uint16_t)(cpu->ax)); /* mov word ds:[0xC0CC], ax */
+    push16(cpu, SEG_0000);                   /* push cs */
+    cpu->ax = (uint16_t)(0x699E);            /* mov ax, 0x699E */
+    push16(cpu, cpu->ax);                    /* push ax */
+    cpu->ax = (uint16_t)(0x9);               /* mov ax, 0x9 */
+    push16(cpu, cpu->ax);                    /* push ax */
+    push16(cpu, 0xFFFF);                     /* near call return addr */
+    fn_0F750(cpu);                           /* call 0x8DF2 */
+    cpu->sp = (uint16_t)(flags_add16(cpu, cpu->sp, 0x6)); /* add sp, 0x6 */
+    cpu->sp += 2; return;                    /* ret */
+}
+
 void fn_0697D(CPU *cpu)
 {
     cpu->cs = SEG_0000;
@@ -1587,16 +1609,4 @@ void fn_07108(CPU *cpu)
     ovl_call(cpu, 0x039F);                           /* call 0x9297 */
     cpu->sp = (uint16_t)(flags_add16(cpu, cpu->sp, 0x8)); /* add sp, 0x8 */
     fn_0715B(cpu); return; /* tail-jmp 0x00715B */ /* jmp 0x0053 */
-}
-
-void fn_0715B(CPU *cpu)
-{
-    cpu->cs = SEG_0000;
-    RECOMP_ENTER("fn_0715B");
-    push16(cpu, cpu->si);                    /* push si */
-    push16(cpu, 0xFFFF);                     /* near call return addr */
-    fn_001CE(cpu);                           /* call 0x9073 */
-    cpu->cx = (uint16_t)(pop16(cpu));        /* pop cx */
-    cpu->si = (uint16_t)(pop16(cpu));        /* pop si */
-    cpu->sp += 2; return;                    /* ret */
 }

@@ -1,5 +1,17 @@
 #include "recomp_all.h"
 
+void fn_0715B(CPU *cpu)
+{
+    cpu->cs = SEG_0000;
+    RECOMP_ENTER("fn_0715B");
+    push16(cpu, cpu->si);                    /* push si */
+    push16(cpu, 0xFFFF);                     /* near call return addr */
+    fn_001CE(cpu);                           /* call 0x9073 */
+    cpu->cx = (uint16_t)(pop16(cpu));        /* pop cx */
+    cpu->si = (uint16_t)(pop16(cpu));        /* pop si */
+    cpu->sp += 2; return;                    /* ret */
+}
+
 void fn_07162(CPU *cpu)
 {
     cpu->cs = SEG_0000;
@@ -2103,24 +2115,4 @@ L_fn_07E07_0000EC:;
     if (cc_g(cpu)) goto L_fn_07E07_0000D3;   /* jg 0x00D3 */
     if (cc_g(cpu)) { recomp_dispatch(cpu, 0x7F2, 0x1); return; } /* tail-jcc 0x007F21 */ /* jg 0x011A */
     recomp_dispatch(cpu, 0x7F0, 0xB); return; /* fallthrough 0x007F0B */
-}
-
-void fn_07F0C(CPU *cpu)
-{
-    cpu->cs = SEG_0000;
-    RECOMP_ENTER("fn_07F0C");
-    { uint16_t _o = mem_read16(cpu, cpu->ss, (uint16_t)(cpu->bp + 0x4)); uint16_t _s = mem_read16(cpu, cpu->ss, (uint16_t)((uint16_t)(cpu->bp + 0x4) + 2)); cpu->bx = _o; cpu->es = _s; } /* les bx, word ss:[bp+0x4] */
-    cpu->ax = (uint16_t)(mem_read16(cpu, cpu->es, (uint16_t)(cpu->bx + 0x2))); /* mov ax, word es:[bx+0x2] */
-    { uint16_t _r = cpu->ax | mem_read16(cpu, cpu->es, (uint16_t)(cpu->bx + 0x4)); flags_logic16(cpu, _r); cpu->ax = (uint16_t)(_r); } /* or ax, word es:[bx+0x4] */
-    if (cc_ne(cpu)) goto L_fn_07F0C_000021;  /* jne 0x0021 */
-    mem_write16(cpu, cpu->ds, 0xC12A, (uint16_t)(0x4)); /* mov word ds:[0xC12A], 0x4 */
-    mem_write16(cpu, cpu->ds, 0xC128, (uint16_t)(0x6)); /* mov word ds:[0xC128], 0x6 */
-    mem_write16(cpu, cpu->ds, 0xC102, (uint16_t)(0x7)); /* mov word ds:[0xC102], 0x7 */
-    goto L_fn_07F0C_000033;                  /* jmp 0x0033 */
-L_fn_07F0C_000021:;
-    mem_write16(cpu, cpu->ds, 0xC12A, (uint16_t)(0x8)); /* mov word ds:[0xC12A], 0x8 */
-    mem_write16(cpu, cpu->ds, 0xC128, (uint16_t)(0x4)); /* mov word ds:[0xC128], 0x4 */
-    mem_write16(cpu, cpu->ds, 0xC102, (uint16_t)(0x9)); /* mov word ds:[0xC102], 0x9 */
-L_fn_07F0C_000033:;
-    fn_0805B(cpu); return; /* tail-jmp 0x00805B */ /* jmp 0x014F */
 }
