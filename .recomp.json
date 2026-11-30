@@ -10,7 +10,7 @@
     "sha1": "c35c216e15fc7eacecf943f648a1c83013787512"
   },
   "project": "Ancient Empires recomp",
-  "status": "playable",
+  "status": "in-progress",
   "targets": ["Windows", "Linux", "macOS"],
   "toolchain": "Pcrecomp",
   "approach": "Static recompilation of the 16-bit DOS binary with pcrecomp's lift16; DOS, BIOS and VGA runtime with an SDL2 front end",
