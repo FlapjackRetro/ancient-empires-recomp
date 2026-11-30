@@ -290,6 +290,7 @@ void fn_08AA2(CPU *cpu);
 void fn_08BA5(CPU *cpu);
 void fn_08BAB(CPU *cpu);
 void fn_08C10(CPU *cpu);
+void fn_08C68(CPU *cpu);
 void fn_08D29(CPU *cpu);
 void fn_08E02(CPU *cpu);
 void fn_09065(CPU *cpu);
