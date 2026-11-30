@@ -1,0 +1,22 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Ancient Empires",
+  "wikidata": "Q763056",
+  "system": "PC (DOS)",
+  "type": "recomp",
+  "original": {
+    "region": "USA",
+    "revision": "1.01",
+    "sha1": "c35c216e15fc7eacecf943f648a1c83013787512"
+  },
+  "project": "Ancient Empires recomp",
+  "status": "playable",
+  "targets": ["Windows", "Linux", "macOS"],
+  "toolchain": "Pcrecomp",
+  "approach": "Static recompilation of the 16-bit DOS binary with pcrecomp's lift16; DOS, BIOS and VGA runtime with an SDL2 front end",
+  "maintainers": [
+    { "name": "FlapjackRetro", "link": "https://github.com/FlapjackRetro" }
+  ],
+  "help": ["Reports of screens that look wrong past the sign-in"],
+  "notes": "Boots to the title and intro, plays AdLib/OPL2 music and PC speaker sound, reads the player list, runs the sign-in flow and plays through; rough edges remain. Needs your own copy: AEPROG.EXE, AE000.DAT and AE001.DAT beside the program, or a folder named with --game-dir."
+}
