@@ -277,6 +277,8 @@ void fn_08680(CPU *cpu);
 void fn_08688(CPU *cpu);
 void fn_0869F(CPU *cpu);
 void fn_086C9(CPU *cpu);
+void fn_08781(CPU *cpu);
+void fn_08799(CPU *cpu);
 void fn_087B2(CPU *cpu);
 void fn_087C7(CPU *cpu);
 void fn_087D1(CPU *cpu);
