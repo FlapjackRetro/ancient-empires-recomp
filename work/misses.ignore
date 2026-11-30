@@ -1,0 +1,7 @@
+# Shared-tail labels the lifter must NOT split out as entry points.
+# These are mid-function continuations that a computed jump and a direct branch
+# both reach. Forcing them splits one function into pieces that tail-call each
+# other, overflowing the C stack (exit 0xC00000FD). tools/iterate.ps1 drops
+# these from work/misses.txt; the addresses still show up as runtime misses.
+0E3D3
+0E3F2

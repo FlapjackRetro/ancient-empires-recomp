@@ -46,6 +46,18 @@ try {
         ForEach-Object { '{0:X5}' -f [Convert]::ToInt32($_, 16) } |
         Sort-Object -Unique)
 
+    # Shared-tail labels that must never be forced: splitting them turns a loop
+    # into mutual tail calls and overflows the C stack. Keep them out even when
+    # the runtime keeps logging them.
+    $ignore = @()
+    if (Test-Path 'work\misses.ignore') {
+        $ignore = @(Get-Content 'work\misses.ignore' |
+            ForEach-Object { $_.Trim() } |
+            Where-Object { $_ -match '^[0-9A-Fa-f]{1,5}$' } |
+            ForEach-Object { '{0:X5}' -f [Convert]::ToInt32($_, 16) })
+    }
+    $all = @($all | Where-Object { $ignore -notcontains $_ })
+
     if ($read.Count -eq 0) {
         Write-Host "no new dispatch misses (work/misses.txt still lists $before)"
         if (-not $Run) { return }
