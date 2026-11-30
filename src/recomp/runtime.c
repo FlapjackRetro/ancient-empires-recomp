@@ -445,7 +445,9 @@ void rt_poll(CPU *cpu)
 
     opl_poll(opl_clock());
     wav_capture(us);
+#ifdef RECOMP_TRACE
     if (g_cfg.trace) { static int last=-1; int v = mem_read16(cpu, 0x1FA3, 0x1778); if (v != last) { rt_log("[snd] ds:1778 -> %d (cs:ip last fn %s)\n", v, recomp_last_fn()); last = v; } }
+#endif
     if (ms - g_last_event_ms >= 4) { g_last_event_ms = ms; plat_pump(); }
 
     /* scripted keys */
