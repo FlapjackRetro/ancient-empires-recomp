@@ -79,13 +79,23 @@ void fn_04E92(CPU *cpu)
 {
     cpu->cs = SEG_0000;
     RECOMP_ENTER("fn_04E92");
+    goto L_fn_04E92_00000E; /* secondary entry @ +0xE */
+L_fn_04E92_000000:;
+    { uint16_t _r = cpu->bx ^ cpu->bx; flags_logic16(cpu, _r); cpu->bx = (uint16_t)(_r); } /* xor bx, bx */
+    cpu->al = mem_read8(cpu, cpu->ds, cpu->si); cpu->si += df(cpu) ? -1 : 1; /* lodsb */
+    cpu->bl = (uint8_t)(cpu->al);            /* mov bl, al */
+    cpu->bl = (uint8_t)(mem_read8(cpu, cpu->ds, (uint16_t)(cpu->bx + 0x782))); /* mov bl, byte ds:[bx+0x782] */
+    cpu->si = (uint16_t)(flags_add16(cpu, cpu->si, cpu->bx)); /* add si, bx */
+    fn_04B46(cpu); return; /* tail-jmp 0x004B46 */ /* jmp 0xFCC2 */
+L_fn_04E92_00000E:;
     push16(cpu, 0xFFFF);                     /* near call return addr */
-    fn_0F90F(cpu);                           /* call 0xAA7D */
+    fn_0F90F(cpu);                           /* call 0xAA8B */
     cpu->bx = (uint16_t)(cpu->ax);           /* mov bx, ax */
     cpu->al = mem_read8(cpu, cpu->ds, cpu->si); cpu->si += df(cpu) ? -1 : 1; /* lodsb */
     flags_cmp8(cpu, cpu->bl, cpu->al);       /* cmp bl, al */
-    if (cc_be(cpu)) { recomp_dispatch(cpu, 0x14E8, 0x4); return; } /* tail-jcc 0x014E84 */ /* jbe 0xFFF2 */
-    fn_04B46(cpu); return; /* tail-jmp 0x004B46 */ /* jmp 0xFCB4 */
+    RECOMP_TICK(cpu);
+    if (cc_be(cpu)) goto L_fn_04E92_000000;  /* jbe 0x0000 */
+    fn_04B46(cpu); return; /* tail-jmp 0x004B46 */ /* jmp 0xFCC2 */
 }
 
 void fn_04E9F(CPU *cpu)

@@ -223,6 +223,32 @@ PATCHES = [
 ]
 
 
+def loop_back(data, io, end):
+    """Earliest address a branch in [io,end) jumps to, if it is before io.
+    A loop whose back-edge lands before its call entry must be lifted from
+    that target so the edge is an in-function goto, not a recursive tail call.
+    Returns None when there is no such back-edge."""
+    try:
+        insns = decode_range(data, io, end)
+    except Exception:
+        return None
+    lo = io
+    for ins in insns:
+        o = ins.op1
+        if (ins.mnemonic.startswith(("j", "loop")) and o and o.type in (OpType.REL8, OpType.REL16)):
+            t = (io + o.disp) & 0xFFFF
+            if io - 0x100 <= t < lo:
+                lo = t
+    if lo >= io:
+        return None
+    try:
+        ins2 = decode_range(data, lo, end)
+    except Exception:
+        return None
+    offs = {x.offset for x in ins2}
+    return lo if (lo in offs and io in offs) else None
+
+
 def main():
     data = open(EXE, "rb").read()
     relocs = load_relocs(data)
@@ -374,14 +400,16 @@ def main():
         if io in OVERRIDES:
             continue
         try:
-            insns = decode_range(data, io, end)
+            ds = loop_back(data, io, end) or io
+            insns = decode_range(data, ds, end)
             lifter = Lifter(hdr_size=HDR, known_funcs=known, reloc_words=relocs, load_seg=LOAD_SEG)
             lifter.dispatch = True
             lifter.iret_frame = True
             lifter.far_base = 0
             lift16._CODE_SEG = f"{CODE_SEG:04X}"
             lifter.jump_tables = jump_tables(data, insns, LINK_CS, {x.offset for x in insns})
-            body = lifter.lift_function(name, insns, io, is_far=True)
+            entry = None if ds == io else io - ds
+            body = lifter.lift_function(name, insns, ds, is_far=True, entry_addr=entry)
             body = body.replace("(CPU *cpu)\n{", f"(CPU *cpu)\n{{\n    cpu->cs = SEG_{CODE_SEG:04X};", 1)
             for old, new in PATCHES:
                 body = body.replace(old, new)

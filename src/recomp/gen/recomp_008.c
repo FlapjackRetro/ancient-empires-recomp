@@ -190,6 +190,10 @@ void fn_0E710(CPU *cpu)
 {
     cpu->cs = SEG_0000;
     RECOMP_ENTER("fn_0E710");
+    goto L_fn_0E710_000003; /* secondary entry @ +0x3 */
+L_fn_0E710_000000:;
+    fn_001A4(cpu); return; /* tail-jmp 0x0001A4 */ /* jmp 0x1A97 */
+L_fn_0E710_000003:;
     cpu->cx = (uint16_t)(pop16(cpu));        /* pop cx */
     cpu->cx = (uint16_t)(flags_add16(cpu, cpu->cx, cpu->dx)); /* add cx, dx */
     cpu->ds = (uint16_t)(mem_read16(cpu, SEG_0000, 0xE658)); /* mov ds, word cs:[0xE658] */
@@ -200,23 +204,24 @@ void fn_0E710(CPU *cpu)
     cpu->si = (uint16_t)(cpu->sp);           /* mov si, sp */
     cpu->bp = (uint16_t)(cpu->sp);           /* mov bp, sp */
     cpu->bp = (uint16_t)(flags_sub16(cpu, cpu->bp, cpu->bx)); /* sub bp, bx */
-    if (cc_b(cpu)) { recomp_dispatch(cpu, 0x1E70, 0xD); return; } /* tail-jcc 0x01E70D */ /* jb 0xFFFD */
+    RECOMP_TICK(cpu);
+    if (cc_b(cpu)) goto L_fn_0E710_000000;   /* jb 0x0000 */
     cpu->sp = (uint16_t)(cpu->bp);           /* mov sp, bp */
     mem_write16(cpu, cpu->ds, 0x6D, (uint16_t)(cpu->bp)); /* mov word ds:[0x6D], bp */
     mem_write16(cpu, cpu->ds, 0x6F, (uint16_t)(cpu->ss)); /* mov word ds:[0x6F], ss */
-L_fn_0E710_000023:;
-    if (cpu->cx == 0) goto L_fn_0E710_000036; /* jcxz 0x0036 */
+L_fn_0E710_000026:;
+    if (cpu->cx == 0) goto L_fn_0E710_000039; /* jcxz 0x0039 */
     mem_write16(cpu, cpu->ss, cpu->bp, (uint16_t)(cpu->si)); /* mov word ss:[bp], si */
     mem_write16(cpu, cpu->ss, (uint16_t)(cpu->bp + 0x2), (uint16_t)(cpu->ss)); /* mov word ss:[bp+0x2], ss */
     cpu->bp = (uint16_t)(flags_add16(cpu, cpu->bp, 0x4)); /* add bp, 0x4 */
-L_fn_0E710_00002E:;
+L_fn_0E710_000031:;
     cpu->al = mem_read8(cpu, cpu->ss, cpu->si); cpu->si += df(cpu) ? -1 : 1; /* lodsb */
     { uint8_t _r = cpu->al | cpu->al; flags_logic8(cpu, _r); cpu->al = (uint8_t)(_r); } /* or al, al */
     RECOMP_TICK(cpu);
-    cpu->cx--; if (cpu->cx != 0 && !zf(cpu)) goto L_fn_0E710_00002E; /* loopnz 0x002E */
+    cpu->cx--; if (cpu->cx != 0 && !zf(cpu)) goto L_fn_0E710_000031; /* loopnz 0x0031 */
     RECOMP_TICK(cpu);
-    if (cc_e(cpu)) goto L_fn_0E710_000023;   /* je 0x0023 */
-L_fn_0E710_000036:;
+    if (cc_e(cpu)) goto L_fn_0E710_000026;   /* je 0x0026 */
+L_fn_0E710_000039:;
     { uint16_t _r = cpu->ax ^ cpu->ax; flags_logic16(cpu, _r); cpu->ax = (uint16_t)(_r); } /* xor ax, ax */
     mem_write16(cpu, cpu->ss, cpu->bp, (uint16_t)(cpu->ax)); /* mov word ss:[bp], ax */
     mem_write16(cpu, cpu->ss, (uint16_t)(cpu->bp + 0x2), (uint16_t)(cpu->ax)); /* mov word ss:[bp+0x2], ax */
