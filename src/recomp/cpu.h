@@ -83,6 +83,11 @@ typedef struct CPU {
     /* Halt flag (set by HLT or INT 20h / program exit) */
     int halted;
 
+    /* The offset an IRET popped (lift16 emits it so a caller can see where
+     * the interrupted code was); this runtime intercepts its own vectors and
+     * never returns through it, but the symbol has to exist. */
+    uint16_t ret_ip;
+
 } CPU;
 
 /* ---------- Segment:offset → flat address ---------- */
