@@ -189,6 +189,13 @@ PCRECOMP_HOME=/path/to/pcrecomp python3 -I tools/lift_empires.py
 tools/iterate.sh /path/to/game   # merge dispatch misses -> relift -> rebuild -> smoke run
 ```
 
+On Windows, `tools\iterate.ps1` is one round of the same loop without a POSIX
+shell: it collects `misses.txt` from wherever the game was last run (the
+repository root, `out\`, `build\Release\`), merges it into `work/misses.txt`,
+re-lifts and rebuilds — about ten seconds. Run the game, quit, run it again;
+`-Run -GameDir ..\Empires` plays straight after the rebuild, from `out\`, so
+the next round finds that session's misses.
+
 The tool reads `work/functions.json` and `work/misses.txt` and rewrites
 `src/recomp/gen/`, which is checked in so that building the project does not
 need Python at all.
