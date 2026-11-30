@@ -1,5 +1,41 @@
 #include "recomp_all.h"
 
+void fn_0F2DB(CPU *cpu)
+{
+    cpu->cs = SEG_0000;
+    RECOMP_ENTER("fn_0F2DB");
+    push16(cpu, cpu->bp);                    /* push bp */
+    cpu->bp = (uint16_t)(cpu->sp);           /* mov bp, sp */
+    push16(cpu, cpu->si);                    /* push si */
+    push16(cpu, cpu->di);                    /* push di */
+    cpu->flags &= ~FLAG_DF;                  /* cld */
+    { uint16_t _o = mem_read16(cpu, cpu->ss, (uint16_t)(cpu->bp + 0x8)); uint16_t _s = mem_read16(cpu, cpu->ss, (uint16_t)((uint16_t)(cpu->bp + 0x8) + 2)); cpu->di = _o; cpu->es = _s; } /* les di, word ss:[bp+0x8] */
+    cpu->si = (uint16_t)(cpu->di);           /* mov si, di */
+    { uint8_t _r = cpu->al ^ cpu->al; flags_logic8(cpu, _r); cpu->al = (uint8_t)(_r); } /* xor al, al */
+    cpu->cx = (uint16_t)(0xFFFF);            /* mov cx, 0xFFFF */
+    while (cpu->cx != 0) { cpu->cx--;        /* repnz scasb */
+        flags_cmp8(cpu, cpu->al, mem_read8(cpu, cpu->es, cpu->di)); cpu->di += df(cpu) ? -1 : 1; /* scasb */
+        if (zf(cpu)) break;
+    }
+    cpu->cx = (uint16_t)(~cpu->cx);          /* not cx */
+    push16(cpu, cpu->ds);                    /* push ds */
+    push16(cpu, cpu->es);                    /* push es */
+    cpu->ds = (uint16_t)(pop16(cpu));        /* pop ds */
+    { uint16_t _o = mem_read16(cpu, cpu->ss, (uint16_t)(cpu->bp + 0x4)); uint16_t _s = mem_read16(cpu, cpu->ss, (uint16_t)((uint16_t)(cpu->bp + 0x4) + 2)); cpu->di = _o; cpu->es = _s; } /* les di, word ss:[bp+0x4] */
+    while (cpu->cx != 0) { cpu->cx--;        /* rep movsb */
+        mem_write8(cpu, cpu->es, cpu->di, mem_read8(cpu, cpu->ds, cpu->si)); cpu->si += df(cpu) ? -1 : 1; cpu->di += df(cpu) ? -1 : 1; /* movsb */
+    }
+    cpu->ds = (uint16_t)(pop16(cpu));        /* pop ds */
+    cpu->dx = (uint16_t)(mem_read16(cpu, cpu->ss, (uint16_t)(cpu->bp + 0x6))); /* mov dx, word ss:[bp+0x6] */
+    cpu->ax = (uint16_t)(mem_read16(cpu, cpu->ss, (uint16_t)(cpu->bp + 0x4))); /* mov ax, word ss:[bp+0x4] */
+    goto L_fn_0F2DB_000025;                  /* jmp 0x0025 */
+L_fn_0F2DB_000025:;
+    cpu->di = (uint16_t)(pop16(cpu));        /* pop di */
+    cpu->si = (uint16_t)(pop16(cpu));        /* pop si */
+    cpu->bp = (uint16_t)(pop16(cpu));        /* pop bp */
+    cpu->sp += 2; return;                    /* ret */
+}
+
 void fn_0F304(CPU *cpu)
 {
     cpu->cs = SEG_0000;

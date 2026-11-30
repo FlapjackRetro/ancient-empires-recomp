@@ -100,6 +100,7 @@ void fn_04CFA(CPU *cpu);
 void fn_04D0C(CPU *cpu);
 void fn_04D17(CPU *cpu);
 void fn_04D1B(CPU *cpu);
+void fn_04D1D(CPU *cpu);
 void fn_04D4E(CPU *cpu);
 void fn_04D58(CPU *cpu);
 void fn_04D68(CPU *cpu);
