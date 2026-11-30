@@ -401,6 +401,7 @@ void fn_0CC17(CPU *cpu);
 void fn_0CC6C(CPU *cpu);
 void fn_0CD24(CPU *cpu);
 void fn_0CDDD(CPU *cpu);
+void fn_0CE00(CPU *cpu);
 void fn_0CE2A(CPU *cpu);
 void fn_0CE68(CPU *cpu);
 void fn_0CE9E(CPU *cpu);
