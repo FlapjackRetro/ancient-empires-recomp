@@ -97,7 +97,9 @@ void recomp_trace_dump(const char *why)
         if (n) fprintf(stderr, "  %s\n", n);
     }
 }
+#ifndef _WIN32
 static void on_segv(int sig) { (void)sig; recomp_trace_dump("fatal signal"); _exit(139); }
+#endif
 #endif
 
 /* ------------------------------------------------------------ dispatch */
@@ -1037,6 +1039,7 @@ int rt_boot(const RtConfig *cfg)
     { size_t l = strlen(g_game_dir); while (l > 1 && (g_game_dir[l - 1] == '/' || g_game_dir[l - 1] == '\\')) g_game_dir[--l] = 0; }
 
 #ifdef RECOMP_TRACE
+#ifndef _WIN32
     {   /* run the handler on its own stack: the usual crash is runaway recursion */
         static char altstk[65536];
         stack_t ss; ss.ss_sp = altstk; ss.ss_size = sizeof altstk; ss.ss_flags = 0;
@@ -1045,6 +1048,7 @@ int rt_boot(const RtConfig *cfg)
         sa.sa_handler = on_segv; sa.sa_flags = SA_ONSTACK;
         sigaction(SIGSEGV, &sa, NULL);
     }
+#endif
 #endif
     cpu_init(&g_cpu);
     if (cpu_alloc_mem(&g_cpu)) { rt_log("out of memory\n"); return 1; }

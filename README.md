@@ -127,7 +127,7 @@ build; if it is missing, copy it from
 | `--frame-every <n>` | ...every n changed frames (default 30) |
 | `--keys "t=KEY,…"` | scripted keys, e.g. `2=ENTER,6=SPACE`; `t=SHOT` writes a screenshot at t seconds (testing) |
 | `--wav <file>` | capture the mixed audio to a WAV (testing) |
-| `--trace` | log DOS file access and unhandled services; a build with `-DEMPIRES_TRACE=ON` adds the function trace ring and a crash dump |
+| `--trace` | log DOS file access and unhandled services; a build with `-DEMPIRES_TRACE=ON` also records each function entered, and dumps the last 128 on a dispatch miss, at `--max-seconds`, or on a fatal signal (the signal handler is POSIX, so Linux/macOS only) |
 
 ## Linux and macOS
 
