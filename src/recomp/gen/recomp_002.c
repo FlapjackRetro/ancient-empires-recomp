@@ -1,5 +1,16 @@
 #include "recomp_all.h"
 
+void fn_04E29(CPU *cpu)
+{
+    cpu->cs = SEG_0000;
+    RECOMP_ENTER("fn_04E29");
+    cpu->ax = mem_read16(cpu, cpu->ds, cpu->si); cpu->si += df(cpu) ? -2 : 2; /* lodsw */
+    cpu->bx = (uint16_t)(cpu->ax);           /* mov bx, ax */
+    flags_logic8(cpu, mem_read8(cpu, cpu->ds, (uint16_t)(cpu->bx + 0x4374)) & 0x7); /* test byte ds:[bx+0x4374], 0x7 */
+    if (cc_ne(cpu)) { recomp_dispatch(cpu, 0x4E8, 0x4); return; } /* tail-jcc 0x004E84 */ /* jne 0x005B */
+    fn_04B46(cpu); return; /* tail-jmp 0x004B46 */ /* jmp 0xFD1D */
+}
+
 void fn_04E36(CPU *cpu)
 {
     cpu->cs = SEG_0000;
@@ -3713,22 +3724,5 @@ L_fn_06B4A_000015:;
 L_fn_06B4A_000019:;
     { uint8_t _r = cpu->ah ^ cpu->ah; flags_logic8(cpu, _r); cpu->ah = (uint8_t)(_r); } /* xor ah, ah */
 L_fn_06B4A_00001B:;
-    cpu->sp += 2; return;                    /* ret */
-}
-
-void fn_06B66(CPU *cpu)
-{
-    cpu->cs = SEG_0000;
-    RECOMP_ENTER("fn_06B66");
-    goto L_fn_06B66_000006;                  /* jmp 0x0006 */
-L_fn_06B66_000002:;
-    { uint16_t _r = cpu->ax ^ cpu->ax; flags_logic16(cpu, _r); cpu->ax = (uint16_t)(_r); } /* xor ax, ax */
-    bios_int16(cpu);                         /* int 0x16 */
-L_fn_06B66_000006:;
-    push16(cpu, 0xFFFF);                     /* near call return addr */
-    fn_06B4A(cpu);                           /* call 0xFFE4 */
-    { uint16_t _r = cpu->ax | cpu->ax; flags_logic16(cpu, _r); cpu->ax = (uint16_t)(_r); } /* or ax, ax */
-    RECOMP_TICK(cpu);
-    if (cc_ne(cpu)) goto L_fn_06B66_000002;  /* jne 0x0002 */
     cpu->sp += 2; return;                    /* ret */
 }
