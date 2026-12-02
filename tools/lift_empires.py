@@ -40,6 +40,16 @@ CODE_SEG = LINK_CS                     # symbolic name used in generated C: SEG_
 # Functions implemented natively in src/recomp/empires_impl.c instead of lifted.
 OVERRIDES = {}
 
+# Verified code ranges and embedded word tables for the artifact puzzle.
+# The two key tables contain keys followed by destinations. The drawing and
+# solution tables contain destinations only. Their arms share the caller's
+# frame; treating a loop head as a callable entry grows the native stack.
+PUZZLE_ROUTINES = {
+    0x8BAB: (0x90A6, [(0x8CCF, 0x8CE7), (0x8F14, 0x8F34)]),
+    0x929E: (0x93AA, [(0x933C, 0x9344)]),
+    0x969D: (0x984C, [(0x96BF, 0x96C7)]),
+}
+
 
 def jump_tables(data, insns, cs, offs):
     """Arms of each `jmp word cs:[bx+table]` -- a compiler switch.
@@ -117,7 +127,18 @@ def load_relocs(data):
 def decode_range(data, io, end):
     """Decode [io,end) and rewrite near call/jmp displacements so that
     io + disp is the wrap-correct 16-bit target (code lives in one segment)."""
-    insns = Decoder(data[io + HDR:end + HDR], base_offset=io).decode_all()
+    decoder = Decoder(data[io + HDR:end + HDR], base_offset=io)
+    if io in PUZZLE_ROUTINES:
+        insns = []
+        first = io
+        for lo, hi in PUZZLE_ROUTINES[io][1]:
+            if lo >= end:
+                break
+            insns.extend(decoder.decode_range(first - io, lo - io))
+            first = hi
+        insns.extend(decoder.decode_range(first - io, end - io))
+    else:
+        insns = decoder.decode_all()
     for ins in insns:
         o = ins.op1
         if ins.mnemonic in ("call", "jmp") and o and o.type == OpType.REL16:
@@ -221,6 +242,30 @@ PATCHES = [
     ("recomp_dispatch(cpu, SEG_0000, mem_read16(cpu, SEG_0000, 0xE656)); return;",
      "return; /* jmp cs:[0xE656] == return to the caller, SP stays lowered */"),
 ]
+
+class EmpiresLifter(Lifter):
+    """Bridge the game's single MSC setjmp site to its live C caller."""
+
+    def lift_instruction(self, inst, func_start):
+        if self.func_name == "fn_049F0":
+            if inst.offset == 0x49F0:
+                self._emit("jmp_buf game_loop;")
+                self._emit("jmp_buf *previous_loop = rt_game_loop;")
+            elif inst.offset == 0x4A0B and inst.mnemonic == "call":
+                self._emit_label(inst.address)
+                self._emit("push16(cpu, 0x4A0E);", "return IP saved in DS:8BFE")
+                self._emit("rt_game_loop = &game_loop;")
+                self._emit("if (setjmp(game_loop) == 0) fn_0F953(cpu);")
+                self.func_calls.add("fn_0F953")
+                return
+            elif inst.mnemonic == "ret":
+                self._emit_label(inst.address)
+                self._emit("rt_game_loop = previous_loop;")
+        elif self.func_name == "fn_0F98B" and inst.mnemonic == "iret":
+            self._emit_label(inst.address)
+            self._emit("rt_resume_game_loop(cpu); return;", "iret to the saved caller")
+            return
+        super().lift_instruction(inst, func_start)
 
 
 def loop_back(data, io, end):
@@ -363,11 +408,16 @@ def main():
     ghidra -= rejected
     print(f"  rejected {len(rejected)} candidate starts that would cut a loop/branch in half")
     all_starts = sorted(set(starts) | ghidra | forced)
+    all_starts = [s for s in all_starts if not any(
+        owner < s < end for owner, (end, _) in PUZZLE_ROUTINES.items())]
     funcs = [("fn_00000", 0, first_det)]
     ct = sorted(call_tgts)
     for i, s in enumerate(ct):
         funcs.append((f"fn_{s:05X}", s, ct[i + 1] if i + 1 < len(ct) else first_det))
     for i, s in enumerate(all_starts):
+        if s in PUZZLE_ROUTINES:
+            funcs.append((f"fn_{s:05X}", s, PUZZLE_ROUTINES[s][0]))
+            continue
         nxt = all_starts[i + 1] if i + 1 < len(all_starts) else code_end
         end = min(det_end.get(s, nxt), nxt) if s in det_end else nxt
         extended = False
@@ -420,7 +470,7 @@ def main():
         try:
             ds = loop_back(data, io, end) or io
             insns = decode_range(data, ds, end)
-            lifter = Lifter(hdr_size=HDR, known_funcs=known, reloc_words=relocs, load_seg=LOAD_SEG)
+            lifter = EmpiresLifter(hdr_size=HDR, known_funcs=known, reloc_words=relocs, load_seg=LOAD_SEG)
             lifter.dispatch = True
             lifter.iret_frame = True
             lifter.far_base = 0

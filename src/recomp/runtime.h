@@ -12,6 +12,12 @@
 #define EMPIRES_RUNTIME_H
 
 #include "cpu.h"
+#include <setjmp.h>
+
+/* The game has one guest jmp_buf at DS:8BFE. Its host continuation
+ * belongs to the active invocation of fn_049F0. */
+extern jmp_buf *rt_game_loop;
+void rt_resume_game_loop(CPU *cpu);
 
 /* ---- load layout (matches a real DOS load; Ghidra shows the same) ---- */
 #define RT_LOAD_SEG   0x1000u            /* image segment; CS = 0x1000, DGROUP = 0x1FA3 */

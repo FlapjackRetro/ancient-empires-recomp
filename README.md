@@ -84,6 +84,27 @@ for you. Open it in any image viewer, or convert it with ImageMagick:
 `--wav test.wav` captures the mixed audio instead of playing it, which is
 useful on a machine with no sound card.
 
+On Windows, run the three in-level File menu replays after building Release:
+
+```powershell
+.\tools\test_savequit.ps1 -GameDir ..\Empires
+```
+
+Each replay copies the game files into its own directory under
+`out/test_savequit/`. It checks the chamber HUD and the confirmation dialog
+before verifying that Return to Map Menu shows the map, Start New Game shows
+Player Sign-In, or Exit and Save writes both player tables and exits. To run
+one case, pass `-Action ReturnToMap`, `StartNewGame`, or `ExitAndSave`.
+The default setup uses an existing player. If your sign-in flow differs,
+use `-Keys` to supply the setup inputs that reach a chamber before 30 seconds.
+
+Run `python tools/test_artifact.py --game-dir ../Empires` to replay artifact
+piece selection in a Release build. The test stages a private copy of the DOS
+files under `out/test_artifact/` and uses two File menu callbacks in that copy
+to award the twelve pieces and open the puzzle. It checks pickup, movement and
+placement against the rendered board. The run directory contains the frames
+and log, including when the test fails.
+
 ## If it does not build or start
 
 | Symptom | Cause and fix |
@@ -165,9 +186,11 @@ Two things about this particular game worth knowing:
   second code set; calls into that range go through `ovl_call()`, which checks
   that the driver in memory is the one that was lifted. VGA and EGA load the same
   driver. CGA/Tandy/Hercules code paths are not covered.
-* Return addresses on the guest stack are placeholders, because lifted functions
-  return with C `return`. The one place the C startup code reads its own return
-  address (`jmp cs:[0xE656]`) is patched in `tools/lift_empires.py`.
+* Ordinary lifted calls push placeholder return addresses. The lifter handles
+  the startup return through `cs:[0xE656]` and the game's MSC `setjmp` call
+  at `0x4A0B`. That call saves the real return IP `0x4A0E` in the guest
+  jump buffer at `DS:8BFE`. The matching `longjmp` restores the guest
+  registers and stack, then resumes the active C game loop at the same point.
 
 ### Audio
 

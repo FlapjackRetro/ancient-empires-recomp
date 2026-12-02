@@ -4743,6 +4743,8 @@ void fn_049F0(CPU *cpu)
 {
     cpu->cs = SEG_0000;
     RECOMP_ENTER("fn_049F0");
+    jmp_buf game_loop;
+    jmp_buf *previous_loop = rt_game_loop;
     push16(cpu, cpu->bp);                    /* push bp */
     cpu->bp = (uint16_t)(cpu->sp);           /* mov bp, sp */
     cpu->sp = (uint16_t)(flags_sub16(cpu, cpu->sp, 0x2)); /* sub sp, 0x2 */
@@ -4759,8 +4761,9 @@ L_fn_049F0_000013:;
     push16(cpu, cpu->ds);                    /* push ds */
     cpu->ax = (uint16_t)(0x8BFE);            /* mov ax, 0x8BFE */
     push16(cpu, cpu->ax);                    /* push ax */
-    push16(cpu, 0xFFFF);                     /* near call return addr */
-    fn_0F953(cpu);                           /* call 0xAF63 */
+    push16(cpu, 0x4A0E);                     /* return IP saved in DS:8BFE */
+    rt_game_loop = &game_loop;
+    if (setjmp(game_loop) == 0) fn_0F953(cpu);
     cpu->cx = (uint16_t)(pop16(cpu));        /* pop cx */
     cpu->cx = (uint16_t)(pop16(cpu));        /* pop cx */
     cpu->di = (uint16_t)(cpu->ax);           /* mov di, ax */
@@ -4838,6 +4841,7 @@ L_fn_049F0_00009D:;
     cpu->si = (uint16_t)(pop16(cpu));        /* pop si */
     cpu->sp = (uint16_t)(cpu->bp);           /* mov sp, bp */
     cpu->bp = (uint16_t)(pop16(cpu));        /* pop bp */
+    rt_game_loop = previous_loop;
     cpu->sp += 2; return;                    /* ret */
 }
 

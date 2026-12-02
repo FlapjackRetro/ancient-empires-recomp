@@ -66,6 +66,22 @@ static void rt_log(const char *fmt, ...)
 
 uint32_t rt_now_ms(void) { return plat_ticks_ms(); }
 
+jmp_buf *rt_game_loop;
+
+void rt_resume_game_loop(CPU *cpu)
+{
+    /* The lifted longjmp has restored SS:SP and the guest registers.
+     * Complete its IRET, then discard the intervening host call frames. */
+    cpu->ret_ip = pop16(cpu);
+    cpu->cs = pop16(cpu);
+    cpu->flags = pop16(cpu);
+    if (!rt_game_loop || cpu->cs != RT_LOAD_SEG || cpu->ret_ip != 0x4A0E) {
+        rt_log("[rt] invalid longjmp destination %04X:%04X\n", cpu->cs, cpu->ret_ip);
+        rt_exit(1);
+    }
+    longjmp(*rt_game_loop, 1);
+}
+
 void recomp_div0(const char *kind)
 {
     static int n;
@@ -488,6 +504,7 @@ void rt_poll(CPU *cpu)
                 if (g_cfg.frame_dir) { char path[600]; present_frame(cpu, 1); snprintf(path, sizeof path, "%s/shot_%05.1f.ppm", g_cfg.frame_dir, g_ks[i].t); dump_ppm(path); }
                 continue;
             }
+            if (g_cfg.trace) rt_log("[keys] inject %04X at %.1f\n", g_ks[i].key, g_ks[i].t);
             rt_key_event(g_ks[i].key >> 8, g_ks[i].key & 0xFF, 1);
             rt_key_event(g_ks[i].key >> 8, g_ks[i].key & 0xFF, 0);
         }
@@ -831,6 +848,8 @@ static void int21(CPU *cpu)
         if (h >= MAXFH || !g_fh[h].used) { dos_err(cpu, 6); break; }
         uint16_t done = 0;
         for (; done < n; done++) { int c = mem_read8(cpu, cpu->ds, (uint16_t)(cpu->dx + done)); if (fputc(c, g_fh[h].f) == EOF) break; }
+        if (g_cfg.trace) rt_log("[dos] write %s offset=%ld bytes=%u\n",
+                                g_fh[h].name, ftell(g_fh[h].f) - done, done);
         cpu->ax = done; set_cf(cpu, 0); break; }
     case 0x41: {
         char dn[300], hp[900]; int ex; read_asciiz(cpu, cpu->ds, cpu->dx, dn, sizeof dn); resolve_ci(dn, hp, sizeof hp, &ex);
